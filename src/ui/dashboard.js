@@ -426,7 +426,7 @@ function renderWeekCard(week, state, company, timeOffTypes, entriesMap, coverage
       worked += workedH;
     }
     const pill = dd.timeOff
-      ? `<span class="pill pill-${dd.timeOff.toLowerCase()}">${dd.timeOff}</span>`
+      ? `<span class="pill pill-${escapeHtml(dd.timeOff.toLowerCase())}">${escapeHtml(dd.timeOff)}</span>`
       : '';
     const segs = dd.empty ? [] : entrySegments(dd);
     const firstIn = segs.length ? (segs[0].clockIn || '') : '';

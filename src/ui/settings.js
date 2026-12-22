@@ -577,7 +577,7 @@ function renderTOTypesForCompany(state, companyId, container) {
           <select data-i="${i}" data-f="sharedPoolWith">
             <option value="">— None —</option>
             ${types.filter((x, j) => j !== i).map(x =>
-              `<option value="${x.code}" ${t.sharedPoolWith === x.code ? 'selected' : ''}>${x.code}</option>`
+              `<option value="${escapeHtml(x.code)}" ${t.sharedPoolWith === x.code ? 'selected' : ''}>${escapeHtml(x.code)}</option>`
             ).join('')}
           </select></div>
       </div>

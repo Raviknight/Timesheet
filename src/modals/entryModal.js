@@ -296,7 +296,7 @@ function fillTimeOffSelect() {
   const sel = document.getElementById('eTimeOff');
   sel.innerHTML = '<option value="">— None —</option>'
     + stateRef.timeOffTypes.map(t =>
-        `<option value="${t.code}">${t.label}</option>`).join('');
+        `<option value="${escapeHtml(t.code)}">${escapeHtml(t.label)}</option>`).join('');
 }
 
 /**

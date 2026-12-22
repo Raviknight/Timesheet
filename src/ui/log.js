@@ -141,7 +141,7 @@ export function renderLog(state) {
       const dn = dayShort(e.date);
       const day = e.date.slice(8, 10);
       const timeOffPill = e.timeOff
-        ? `<span class="pill pill-${e.timeOff.toLowerCase()}">${e.timeOff}</span> `
+        ? `<span class="pill pill-${escapeHtml(e.timeOff.toLowerCase())}">${escapeHtml(e.timeOff)}</span> `
         : '';
       const noteSnip = e.notes
         ? `<div class="muted" style="font-size:11px;margin-top:2px">${escapeHtml(e.notes.slice(0, 60))}</div>`

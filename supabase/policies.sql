@@ -64,11 +64,27 @@ create policy "Owners can delete companies" on companies for delete
 -- company_members: members see their own memberships
 create policy "Users see own memberships" on company_members for select
   using (user_id = auth.uid());
--- "Owners manage memberships" replaced to fix infinite recursion (see NOTE above)
-CREATE POLICY "Users manage own memberships"
-  ON company_members FOR ALL
-  USING (user_id = auth.uid())
-  WITH CHECK (user_id = auth.uid());
+-- Writes: own row in a company the caller owns. The old FOR ALL
+-- "Users manage own memberships" (user_id = auth.uid() only) let any user
+-- join any company; replaced by migrations/2026-12-22-lock-company-members.sql.
+-- Ownership goes through a SECURITY DEFINER helper so this policy never
+-- reads companies under RLS (avoids the earlier recursion).
+create or replace function public.is_company_owner(cid uuid)
+returns boolean language sql stable security definer set search_path = public
+as $$
+  select exists (select 1 from public.companies
+                  where id = cid and owner_user_id = auth.uid());
+$$;
+revoke all on function public.is_company_owner(uuid) from public;
+grant execute on function public.is_company_owner(uuid) to authenticated;
+
+create policy "Owners insert own membership" on company_members for insert
+  with check (user_id = auth.uid() and public.is_company_owner(company_id));
+create policy "Owners update own membership" on company_members for update
+  using      (user_id = auth.uid() and public.is_company_owner(company_id))
+  with check (user_id = auth.uid() and public.is_company_owner(company_id));
+create policy "Owners delete own membership" on company_members for delete
+  using (user_id = auth.uid() and public.is_company_owner(company_id));
 
 -- Settings, entries, pays, time_off_types: all scoped to user
 create policy "Users access own settings" on settings for all using (auth.uid() = user_id);
